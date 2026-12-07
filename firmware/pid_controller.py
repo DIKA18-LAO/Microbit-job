@@ -41,7 +41,7 @@ def compute_line_error(ir_readings, last_error=0.0):
 
 
 class PIDController:
-    """Pengendali Proportional-Integral-Derivative (PID) diskrit dasar."""
+    """Pengendali Proportional-Integral-Derivative (PID) diskrit dengan anti-windup."""
 
     def __init__(
         self,
@@ -50,14 +50,21 @@ class PIDController:
         kd=config.PID_KD,
         output_min=config.PID_OUTPUT_MIN,
         output_max=config.PID_OUTPUT_MAX,
+        anti_windup=config.PID_ANTI_WINDUP,
+        integral_limit=config.PID_INTEGRAL_LIMIT,
     ):
         if output_min >= output_max:
             raise ValueError("output_min harus lebih kecil daripada output_max.")
+        if integral_limit is not None and integral_limit <= 0.0:
+            raise ValueError("integral_limit harus bernilai positif atau None.")
+
         self.kp = float(kp)
         self.ki = float(ki)
         self.kd = float(kd)
         self.output_min = float(output_min)
         self.output_max = float(output_max)
+        self.anti_windup = bool(anti_windup)
+        self.integral_limit = None if integral_limit is None else float(integral_limit)
 
         self.integral = 0.0
         self.prev_error = 0.0
@@ -72,6 +79,13 @@ class PIDController:
     def compute(self, error, dt=config.CONTROL_DT_SEC):
         """Menghitung keluaran kendali PID untuk satu langkah waktu diskrit.
 
+        Mekanisme anti-windup (bila aktif):
+            1. Conditional integration: menghentikan akumulasi integral saat
+               keluaran sudah tersaturasi dan error mendorong semakin jauh ke
+               arah saturasi yang sama.
+            2. Integral clamping: membatasi nilai akumulator integral pada
+               [-integral_limit, +integral_limit].
+
         Args:
             error: Selisih setpoint terhadap posisi terukur.
             dt: Periode sampling dalam detik (> 0).
@@ -85,15 +99,31 @@ class PIDController:
         error = float(error)
         proportional = self.kp * error
 
-        self.integral += error * dt
-        integral_term = self.ki * self.integral
-
         if self._initialized:
             derivative = (error - self.prev_error) / dt
         else:
             derivative = 0.0
             self._initialized = True
         derivative_term = self.kd * derivative
+
+        candidate_integral = self.integral + error * dt
+        if self.anti_windup and self.integral_limit is not None:
+            candidate_integral = clamp(
+                candidate_integral, -self.integral_limit, self.integral_limit
+            )
+
+        candidate_output = proportional + (self.ki * candidate_integral) + derivative_term
+        saturated_high = candidate_output > self.output_max
+        saturated_low = candidate_output < self.output_min
+
+        if self.anti_windup and (
+            (saturated_high and error > 0.0) or (saturated_low and error < 0.0)
+        ):
+            # Conditional integration: tahan nilai integral agar tidak terjadi windup
+            integral_term = self.ki * self.integral
+        else:
+            self.integral = candidate_integral
+            integral_term = self.ki * self.integral
 
         self.prev_error = error
         raw_output = proportional + integral_term + derivative_term
