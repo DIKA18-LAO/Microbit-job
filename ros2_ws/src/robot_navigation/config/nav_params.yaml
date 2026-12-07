@@ -1,0 +1,9 @@
+# Konfigurasi navigasi dan keselamatan gerak robot-microbit
+robot_navigation:
+  ros__parameters:
+    max_linear_velocity_mps: 0.45
+    max_angular_velocity_radps: 2.0
+    safety:
+      obstacle_stop_distance_cm: 15.0
+      buzzer_alert_on_stop: true
+      rgb_status_on_stop: [255, 0, 0]

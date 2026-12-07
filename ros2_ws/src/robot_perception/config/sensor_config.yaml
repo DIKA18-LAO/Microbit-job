@@ -1,0 +1,19 @@
+# Konfigurasi sensor persepsi robot-microbit sesuai skematik EasyEDA Sheet_1 Rev 1.0
+robot_perception:
+  ros__parameters:
+    line_ir_sensor:
+      module: "U6 LINE IR (3-Channel)"
+      supply_voltage: 3.3
+      pins:
+        left: "P0"
+        center: "P1"
+        right: "P2"
+      weights: [-1.0, 0.0, 1.0]
+    ultrasonic_sensor:
+      module: "U14 ULTRASONIK (HC-SR04)"
+      supply_voltage: 5.0
+      pins:
+        trig: "P14"
+        echo: "P15"
+      min_range_cm: 2.0
+      max_range_cm: 400.0

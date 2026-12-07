@@ -1,0 +1,15 @@
+# Manifes Rilis robot-microbit (acuan Gambar 5.3 Modul)
+release_version: v0.1.0
+robot_name: robot-microbit
+release_date: "2026-12-07"
+hardware:
+  schematic_rev: "Sheet_1 Rev 1.0 (EasyEDA)"
+  controller: "BBC micro:bit + Microbit Driver Module (U16 14-pin HDR)"
+  power: "TP4056 + Li-Ion Battery + DIP1 Switch -> VINDRV/VCC DRV"
+components:
+  firmware: "fw-v0.1.0"
+  robot_description: "v0.1.0"
+  robot_control: "v0.1.0"
+  robot_navigation: "v0.1.0"
+  robot_perception: "v0.1.0"
+  ci_pipeline: "github-actions-v0.1.0"
