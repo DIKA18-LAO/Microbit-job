@@ -22,6 +22,8 @@ DRIVER_I2C_ADDR = 0x40
 PID_KP = 18.0
 PID_KI = 0.5
 PID_KD = 6.0
+PID_ANTI_WINDUP = True
+PID_INTEGRAL_LIMIT = 40.0  # Batas maksimum akumulator integral (anti-windup)
 CONTROL_DT_SEC = 0.02      # 50 Hz loop kendali
 
 # Batas keluaran & kecepatan motor (batas aman PWM -80% s.d. +80%)
