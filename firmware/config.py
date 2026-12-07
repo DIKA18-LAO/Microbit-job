@@ -18,18 +18,18 @@ PIN_LED_BLUE = "P16"       # U16 Pin 9 -> LED RGB 5mm (B via R3 220 Ohm)
 # Alamat I2C default Micro:bit Driver Module (PCA9685 / Motor Driver Shield)
 DRIVER_I2C_ADDR = 0x40
 
-# Parameter PID awal (belum ditala untuk lintasan uji)
-PID_KP = 15.0
-PID_KI = 0.0
-PID_KD = 0.0
+# Parameter PID hasil kalibrasi uji lintasan
+PID_KP = 18.0
+PID_KI = 0.5
+PID_KD = 6.0
 CONTROL_DT_SEC = 0.02      # 50 Hz loop kendali
 
-# Batas keluaran & kecepatan motor (persentase PWM -100 s.d. +100)
-BASE_SPEED = 55.0
-MAX_SPEED = 100.0
-MIN_SPEED = -100.0
-PID_OUTPUT_MIN = -100.0
-PID_OUTPUT_MAX = 100.0
+# Batas keluaran & kecepatan motor (batas aman PWM -80% s.d. +80%)
+BASE_SPEED = 50.0
+MAX_SPEED = 80.0
+MIN_SPEED = -80.0
+PID_OUTPUT_MIN = -80.0
+PID_OUTPUT_MAX = 80.0
 
 # Parameter keselamatan
 OBSTACLE_STOP_CM = 15.0    # Hentikan robot jika halangan < 15 cm
