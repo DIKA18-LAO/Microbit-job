@@ -53,6 +53,86 @@ class TestPIDController(unittest.TestCase):
             pid.compute(error=1.0, dt=0.0)
 
 
+class TestPIDAntiWindup(unittest.TestCase):
+    """Menguji efektivitas anti-windup (clamping & conditional integration)."""
+
+    def test_anti_windup_prevents_integral_growth_during_saturation(self):
+        pid_aw = PIDController(
+            kp=50.0,
+            ki=10.0,
+            kd=0.0,
+            output_min=-80.0,
+            output_max=80.0,
+            anti_windup=True,
+            integral_limit=20.0,
+        )
+        pid_no_aw = PIDController(
+            kp=50.0,
+            ki=10.0,
+            kd=0.0,
+            output_min=-80.0,
+            output_max=80.0,
+            anti_windup=False,
+            integral_limit=None,
+        )
+
+        # Beri error besar berulang sehingga keluaran jenuh di +80.0
+        for _ in range(50):
+            out_aw = pid_aw.compute(error=2.0, dt=0.1)
+            out_no_aw = pid_no_aw.compute(error=2.0, dt=0.1)
+            self.assertEqual(out_aw, 80.0)
+            self.assertEqual(out_no_aw, 80.0)
+
+        # Integrator tanpa anti-windup membengkak, sedangkan dengan anti-windup tertahan
+        self.assertGreater(pid_no_aw.integral, 9.0)
+        self.assertLessEqual(abs(pid_aw.integral), 20.0)
+        self.assertLess(pid_aw.integral, pid_no_aw.integral)
+
+    def test_anti_windup_recovers_faster_on_error_reversal(self):
+        pid_aw = PIDController(
+            kp=10.0,
+            ki=20.0,
+            kd=0.0,
+            output_min=-80.0,
+            output_max=80.0,
+            anti_windup=True,
+            integral_limit=10.0,
+        )
+        pid_no_aw = PIDController(
+            kp=10.0,
+            ki=20.0,
+            kd=0.0,
+            output_min=-80.0,
+            output_max=80.0,
+            anti_windup=False,
+            integral_limit=None,
+        )
+
+        for _ in range(30):
+            pid_aw.compute(error=5.0, dt=0.1)
+            pid_no_aw.compute(error=5.0, dt=0.1)
+
+        # Saat error berbalik negatif, PID dengan anti-windup segera menurunkan output
+        rev_aw = pid_aw.compute(error=-1.0, dt=0.1)
+        rev_no_aw = pid_no_aw.compute(error=-1.0, dt=0.1)
+        self.assertLess(rev_aw, rev_no_aw)
+
+    def test_integral_clamping_respects_integral_limit(self):
+        pid = PIDController(
+            kp=1.0,
+            ki=1.0,
+            kd=0.0,
+            output_min=-80.0,
+            output_max=80.0,
+            anti_windup=True,
+            integral_limit=5.0,
+        )
+        for _ in range(100):
+            pid.compute(error=1.0, dt=0.1)
+        self.assertLessEqual(pid.integral, 5.0)
+        self.assertGreaterEqual(pid.integral, -5.0)
+
+
 class TestMicrobitLineFollowerSafety(unittest.TestCase):
     """Menguji integrasi driver micro:bit, tracking garis, dan obstacle stop."""
 
