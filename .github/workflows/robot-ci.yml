@@ -1,0 +1,66 @@
+name: robot-ci
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "feature/**"]
+    tags: ["v*"]
+
+jobs:
+  lint-and-validate:
+    name: Lint & Config Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install validation dependencies
+        run: python -m pip install --upgrade pip pyyaml
+
+      - name: Check Python syntax (firmware)
+        run: python -m compileall -q firmware
+
+      - name: Validate YAML configs and URDF XML
+        run: |
+          python - << 'EOF'
+          import glob
+          import xml.etree.ElementTree as ET
+          import yaml
+
+          yaml_files = ["release-manifest.yaml"] + glob.glob(
+              "ros2_ws/src/**/config/*.yaml", recursive=True
+          )
+          for path in yaml_files:
+              with open(path, "r", encoding="utf-8") as fh:
+                  yaml.safe_load(fh)
+              print("YAML OK:", path)
+
+          urdf_path = "ros2_ws/src/robot_description/urdf/robot_microbit.urdf"
+          ET.parse(urdf_path)
+          print("URDF XML OK:", urdf_path)
+          EOF
+
+  unit-test:
+    name: Firmware PID & Safety Unit Tests
+    needs: [lint-and-validate]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run PID & Safety unit tests
+        run: python -m unittest discover -s firmware/tests -v
+
+      - name: Run line follower simulation smoke test
+        run: python -m firmware.main --simulate --steps 10

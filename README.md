@@ -56,7 +56,7 @@ Pastikan **Python 3.10+** sudah terpasang.
 python -m unittest discover -s firmware/tests -v
 
 # Jalankan simulasi loop kendali PID di PC (mode simulasi tanpa hardware)
-python firmware/main.py --simulate --steps 15
+python -m firmware.main --simulate --steps 15
 ```
 
 ## Cara Menjalankan dengan Docker
