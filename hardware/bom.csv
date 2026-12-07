@@ -1,0 +1,14 @@
+Designator,Component,Specification,Quantity,Interface_Pins,Notes
+MCU1,BBC micro:bit,v2 (nRF52833),1,Edge Connector,Kontroler utama low-level
+DRV1,Micro:bit Driver Module,Motor Driver Shield untuk micro:bit,1,U16 (14-pin HDR) + VINDRV,Penggerak motor DC kiri/kanan dan distribusi 3.3V/5V
+U16,Header Pin 14-Pin,MICROBIT DRIVER HDR 2.54mm,1,"P0,P1,P2,P8,P12,P13,P14,P15,P16,GND,3.3V,5V",Pin 10-11 No Connect
+U2,TP4056,Li-Ion Battery Charger Module (with protection),1,"B+,B-,OUT+,OUT-,IN+,IN-",Pengisian dan proteksi baterai
+U3,Battery Connector,2-Pin Header untuk Li-Ion 18650/LiPo,1,"B+,B-",Sumber daya portabel
+DIP1,DIP Switch / Slide Switch,1-Channel Power Switch,1,OUT+ -> VINDRV,Saklar daya utama ke driver
+U10,Power Header VCC DRV,2-Pin Header 2.54mm,1,"GND,VINDRV",Input daya ke Micro:bit Driver Module
+U6,Line IR Sensor Module,3-Channel Infrared Line Tracker,1,"P0,P1,P2,3.3V,GND",Deteksi garis kiri-tengah-kanan
+U14,Ultrasonic Sensor,HC-SR04 / Ultrasonic 5V,1,"5V,P14(TRIG),P15(ECHO),GND",Deteksi halangan depan
+BUZZER1,Buzzer,Active/Passive Buzzer 3.3V-5V,1,"P8(+),GND(-)",Indikator audio & alarm obstacle
+LED1,LED RGB 5mm,Common Cathode RGB LED,1,"P12(R),P13(G),P16(B),GND",Indikator status robot
+R1-R3,Resistor,220 Ohm 1/4W,3,"Seri pada P12,P13,P16",Pembatas arus LED RGB
+M1-M2,DC Geared Motor + Wheel,TT Motor 3-6V + Roda 65mm,2,Driver Module M1 & M2,Aktuator differential drive
